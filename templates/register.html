@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container col-md-4">
+<h2 class="mb-3">Patient Registration</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <p>{{ form.name.label }}<br>{{ form.name }}</p>
+    <p>{{ form.email.label }}<br>{{ form.email }}</p>
+    <p>{{ form.phone.label }}<br>{{ form.phone }}</p>
+    <p>{{ form.role.label }}<br>{{ form.role }}</p>
+    <p>{{ form.password.label }}<br>{{ form.password }}</p>
+    <p>{{ form.submit }}</p>
+</form>
+
+<p class="mt-2"><a href="{{ url_for('login') }}">Already have an account? Login</a></p>
+</div>
+{% endblock %}

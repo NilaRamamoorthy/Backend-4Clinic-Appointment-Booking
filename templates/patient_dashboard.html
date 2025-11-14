@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="container col-md-6">
+    <h2 class="mb-3">Book Appointment</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <!-- Select Doctor -->
+        <div class="mb-3">
+            {{ form.doctor.label(class="form-label") }}
+            {{ form.doctor(class="form-select", id="doctor_select") }}
+        </div>
+
+        <!-- Select Date -->
+        <div class="mb-3">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control", id="date_input", min=min_date) }}
+        </div>
+
+        <!-- Select Slot -->
+        <div class="mb-3">
+            {{ form.slot.label(class="form-label") }}
+            <select id="slot_select" name="{{ form.slot.name }}" class="form-select">
+                <option value="">-- Select Slot --</option>
+                {% for value, label in form.slot.choices %}
+                    <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {{ form.submit(class="btn btn-success w-100") }}
+    </form>
+
+    <!-- Booked Appointments -->
+    <h4 class="mt-4">Your Appointments</h4>
+    {% if appointments %}
+    <table class="table table-hover mt-2">
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Slot</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in appointments %}
+            <tr>
+                <td>{{ appt.doctor.name }}</td>
+                <td>{{ appt.date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ appt.slot }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No appointments booked.</p>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const doctorSelect = document.getElementById("doctor_select");
+    const dateInput = document.getElementById("date_input");
+    const slotSelect = document.getElementById("slot_select");
+
+    async function fetchSlots() {
+        const doctorId = doctorSelect.value;
+        const date = dateInput.value;
+        if (!doctorId || !date) return;
+
+        try {
+            const res = await fetch(`/available_slots?doctor_id=${doctorId}&date=${date}`);
+            const data = await res.json();
+
+            slotSelect.innerHTML = '<option value="">-- Select Slot --</option>';
+
+            data.slots.forEach(slot => {
+                const option = document.createElement("option");
+                option.value = slot;
+                option.textContent = slot;
+                if (data.unavailable.includes(slot)) {
+                    option.disabled = true;
+                    option.textContent += " (Booked)";
+                }
+                slotSelect.appendChild(option);
+            });
+        } catch (err) {
+            console.error("Failed to fetch slots:", err);
+        }
+    }
+
+    doctorSelect.addEventListener("change", fetchSlots);
+    dateInput.addEventListener("change", fetchSlots);
+
+    // auto fetch if doctor & date pre-selected
+    if (doctorSelect.value && dateInput.value) {
+        fetchSlots();
+    }
+});
+</script>
+{% endblock %}

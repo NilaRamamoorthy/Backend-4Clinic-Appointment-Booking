@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Doctor Dashboard</h2>
+
+    <!-- Disable a Day -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Mark Unavailable Day</h5>
+            <form method="POST" class="d-flex align-items-center">
+                <input type="hidden" name="action" value="disable_day">
+                <input type="date" name="unavailable_date" class="form-control me-2" min="{{ min_date }}">
+                <button type="submit" class="btn btn-warning">Mark Unavailable</button>
+            </form>
+            {% if unavailable_days %}
+            <small class="text-muted mt-2 d-block">
+                Already unavailable days:
+                {% for d in unavailable_days %}
+                {{ d.date.strftime('%Y-%m-%d') }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </small>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Appointments</h5>
+            {% if appointments %}
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Slot</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    {% if appt.doctor.id == user.id %}
+                    <tr>
+                        <td>{{ appt.patient.name }}</td>
+                        <td>{{ appt.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ appt.slot }}</td>
+                        <td>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="send_reminder">
+                                <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+                                <button type="submit" class="btn btn-sm btn-primary">Send Reminder</button>
+                            </form>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="cancel">
+                                <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                            </form>
+                        </td>
+
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No appointments scheduled.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
